@@ -1,0 +1,52 @@
+loading states ...
+excluded 9 flagged clips: [4371, 5323, 5940, 6880, 14282, 21815, 22950, 23429, 28819]
+  [test] 25/150 clips  (27 s)
+  [test] 50/150 clips  (55 s)
+  [test] 75/150 clips  (82 s)
+  [test] 100/150 clips  (109 s)
+  [test] 125/150 clips  (136 s)
+  [test] 150/150 clips  (163 s)
+  [test_ood] 25/150 clips  (27 s)
+  [test_ood] 50/150 clips  (55 s)
+  [test_ood] 75/150 clips  (82 s)
+  [test_ood] 100/150 clips  (109 s)
+  [test_ood] 125/150 clips  (137 s)
+  [test_ood] 150/150 clips  (164 s)
+
+=== test: 150 clips, blocks [1, 2, 3, 4, 5] ===
+predictor               metric                step 1   step 10   step 50  step 200
+main_seed0              pos_err_cm              0.03      0.27      1.35      3.87
+main_seed0              pos_err_moved_cm        0.04      0.29      1.54      4.43
+main_seed0              pen_hand               0.08%     3.66%     7.82%     5.93%
+main_seed0              pen_block              0.00%     0.53%     5.86%    10.88%
+main_seed0              teleport               0.00%     0.00%     0.00%     0.00%
+train_20261128_145545_fix1pos_err_cm              0.04      0.26      1.28      3.87
+train_20261128_145545_fix1pos_err_moved_cm        0.04      0.28      1.44      4.38
+train_20261128_145545_fix1pen_hand               0.08%     3.16%     8.31%    10.31%
+train_20261128_145545_fix1pen_block              0.00%     0.43%     4.68%     8.67%
+train_20261128_145545_fix1teleport               0.00%     0.00%     0.00%     0.00%
+mujoco_truth            pos_err_cm              0.00      0.00      0.00      0.00
+mujoco_truth            pos_err_moved_cm        0.00      0.00      0.00      0.00
+mujoco_truth            pen_hand               0.00%     0.00%     0.00%     0.00%
+mujoco_truth            pen_block              0.00%     0.00%     0.00%     0.00%
+mujoco_truth            teleport               0.00%     0.00%     0.00%     0.00%
+
+=== test_ood: 150 clips, blocks [6, 7, 8] ===
+predictor               metric                step 1   step 10   step 50  step 200
+main_seed0              pos_err_cm              0.04      0.29      1.30      3.62
+main_seed0              pos_err_moved_cm        0.05      0.35      1.55      4.26
+main_seed0              pen_hand               0.21%     2.69%     6.73%     4.97%
+main_seed0              pen_block              0.19%     3.88%    14.52%    33.00%
+main_seed0              teleport               0.00%     0.00%     0.00%     0.00%
+train_20261128_145545_fix1pos_err_cm              0.04      0.31      1.33      3.76
+train_20261128_145545_fix1pos_err_moved_cm        0.05      0.36      1.55      4.31
+train_20261128_145545_fix1pen_hand               0.21%     2.58%     6.53%     6.28%
+train_20261128_145545_fix1pen_block              0.19%     3.18%    10.94%    20.30%
+train_20261128_145545_fix1teleport               0.00%     0.00%     0.00%     0.00%
+mujoco_truth            pos_err_cm              0.00      0.00      0.00      0.00
+mujoco_truth            pos_err_moved_cm        0.00      0.00      0.00      0.00
+mujoco_truth            pen_hand               0.00%     0.00%     0.00%     0.00%
+mujoco_truth            pen_block              0.00%     0.00%     0.00%     0.00%
+mujoco_truth            teleport               0.00%     0.00%     0.00%     0.00%
+
+results -> improve_blocks\eval_main_vs_fix1

@@ -14,3 +14,12 @@ local_python.txt
 # MediaPipe hand model (download separately, see README)
 assets/hand_landmarker.task
 MUJOCO_LOG.TXT
+# glove setup downloads (CircuitPython, libraries)
+glove/cache/
+# regenerable experiment bulk (rebuild with the scripts / launchers)
+pretrain_balls/finger_test/*.npz
+pretrain_balls/finger_test/results/*/predictions.npz
+pretrain_balls/finger_test/results/*/videos/
+improve_blocks/runs/*/model_onestep.pt
+# ...but keep the trained fix models (needed by the play launchers 17-24)
+!improve_blocks/runs/

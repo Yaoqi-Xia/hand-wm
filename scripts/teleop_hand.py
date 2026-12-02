@@ -10,6 +10,13 @@ Camera (--camera): your real hand drives position, rotation and all five finger 
   Calibrate with an OPEN hand (C). R / ESC as above.
   --yaw-gain 2  (default) the virtual hand turns 2x your real wrist turn.
   --roll-gain 1 (default) palm roll; use -1 if the virtual palm rolls the wrong way.
+Glove (--glove, with or without --camera): the BNO085 on the back of your hand drives
+  yaw and palm roll; x, y and fingers stay on the keyboard (or the camera with --camera).
+  Wear the sensor chip side up, printed Y arrow toward the fingertips.
+  C calibrates: hand flat, palm down, fingers pointing at the screen
+  (with --camera: open hand facing the camera, as in camera mode).
+  M switches game (no compass) / compass orientation.
+  --glove-roll-gain -1 if you wear it on the LEFT hand.
 """
 import argparse
 import sys
@@ -66,6 +73,12 @@ def main():
                     help="camera mode: virtual hand turns this many times your real wrist turn")
     ap.add_argument("--roll-gain", type=float, default=1.0,
                     help="camera mode: palm roll multiplier (negative flips direction)")
+    ap.add_argument("--glove", nargs="?", const="", default=None,
+                    help="BNO085 glove drives yaw and roll (optional serial port, default auto)")
+    ap.add_argument("--glove-yaw-gain", type=float, default=1.0)
+    ap.add_argument("--glove-roll-gain", type=float, default=1.0,
+                    help="-1 when the glove is on the left hand")
+    ap.add_argument("--compass", action="store_true", help="glove: start in compass mode")
     args = ap.parse_args()
 
     if args.camera is not None:
@@ -75,8 +88,16 @@ def main():
     else:
         src = HandKeyboardSource()
     use_keys = isinstance(src, HandKeyboardSource)
+    glove = None
+    if args.glove is not None:
+        from handwm.glove_source import GloveSource
+        # calibration pose: palm down (keyboard) or upright facing the camera = roll 0
+        glove = GloveSource(port=args.glove or None, home_yaw=float(HOME[2]),
+                            calib_roll=0.0 if args.camera is not None else -np.pi / 2,
+                            roll_limit=ROLL_LIMIT, yaw_gain=args.glove_yaw_gain,
+                            roll_gain=args.glove_roll_gain, use_compass=args.compass)
 
-    env = HandEnv(seed=args.seed, source_name=src.name)
+    env = HandEnv(seed=args.seed, source_name=src.name + ("+" + GloveSource.name if glove else ""))
     env.reset(n_blocks=args.blocks)
     renderer = mujoco.Renderer(env.model, VIEW, VIEW)
     mouse = {"down": False}
@@ -127,8 +148,17 @@ def main():
                     src.shape = SHAPE_NAMES[key - ord("1")]
             elif key in (ord("c"), ord("C")):
                 src.calibrate()
+            if glove is not None:
+                if key in (ord("c"), ord("C")):
+                    glove.calibrate()
+                elif key in (ord("m"), ord("M")):
+                    glove.toggle_compass()
 
-            s = env.step(src.read(monotonic()))
+            now = monotonic()
+            ci = src.read(now)
+            if glove is not None:
+                ci = glove.apply(ci, now)
+            s = env.step(ci)
 
             renderer.update_scene(env.data, camera="top")
             top = renderer.render()
@@ -144,6 +174,10 @@ def main():
                         (10, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (20, 20, 20), 2)
             help_txt = ("arrows/drag move  Q/E rotate  A/D roll  1-4 shape  R reset  ESC quit" if use_keys
                         else "your hand drives it  C calibrate (open hand)  R reset  ESC quit")
+            if glove is not None:
+                help_txt = help_txt.replace("  Q/E rotate  A/D roll", "")
+                cv2.putText(frame, glove.overlay_text(now), (10, VIEW - 34),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.45, (20, 20, 160), 1)
             cv2.putText(frame, help_txt, (10, VIEW - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (20, 20, 20), 1)
             cv2.imshow(WIN, frame)
             if cv2.getWindowProperty(WIN, cv2.WND_PROP_VISIBLE) < 1:
@@ -156,6 +190,8 @@ def main():
         renderer.close()
         if not use_keys:
             src.close()
+        if glove is not None:
+            glove.close()
         cv2.destroyAllWindows()
 
 

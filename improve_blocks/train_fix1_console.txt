@@ -1,0 +1,59 @@
+device: cuda   output: D:\hand-wm\improve_blocks\runs\train_20261128_145545_fix1
+loading data ...
+  loaded 50/600 shards
+  loaded 100/600 shards
+  loaded 150/600 shards
+  loaded 200/600 shards
+  loaded 250/600 shards
+  loaded 300/600 shards
+  loaded 350/600 shards
+  loaded 400/600 shards
+  loaded 450/600 shards
+  loaded 500/600 shards
+  loaded 550/600 shards
+  loaded 600/600 shards
+clips: {'train': 16756, 'val': 942, 'test': 932, 'test_ood': 566}
+
+=== stage 1: one-step training with input noise + contact weights ===
+[stage 1] step 2000/60000  K=1  loss 3.098  overlap 0.000  val error after 50 steps 7.58 cm  (0.5 min)
+[stage 1] step 4000/60000  K=1  loss 2.853  overlap 0.000  val error after 50 steps 3.29 cm  (1.0 min)
+[stage 1] step 6000/60000  K=1  loss 2.885  overlap 0.000  val error after 50 steps 3.69 cm  (1.4 min)
+[stage 1] step 8000/60000  K=1  loss 3.063  overlap 0.000  val error after 50 steps 3.52 cm  (1.9 min)
+[stage 1] step 10000/60000  K=1  loss 2.814  overlap 0.000  val error after 50 steps 2.59 cm  (2.3 min)
+[stage 1] step 12000/60000  K=1  loss 2.705  overlap 0.000  val error after 50 steps 3.10 cm  (2.8 min)
+[stage 1] step 14000/60000  K=1  loss 2.901  overlap 0.000  val error after 50 steps 2.69 cm  (3.3 min)
+[stage 1] step 16000/60000  K=1  loss 2.558  overlap 0.000  val error after 50 steps 2.05 cm  (3.7 min)
+[stage 1] step 18000/60000  K=1  loss 2.546  overlap 0.000  val error after 50 steps 3.30 cm  (4.2 min)
+[stage 1] step 20000/60000  K=1  loss 2.466  overlap 0.000  val error after 50 steps 2.18 cm  (4.6 min)
+[stage 1] step 22000/60000  K=1  loss 2.400  overlap 0.000  val error after 50 steps 2.10 cm  (5.1 min)
+[stage 1] step 24000/60000  K=1  loss 2.972  overlap 0.000  val error after 50 steps 2.23 cm  (5.5 min)
+[stage 1] step 26000/60000  K=1  loss 2.666  overlap 0.000  val error after 50 steps 1.90 cm  (6.0 min)
+[stage 1] step 28000/60000  K=1  loss 2.564  overlap 0.000  val error after 50 steps 2.11 cm  (6.5 min)
+[stage 1] step 30000/60000  K=1  loss 2.584  overlap 0.000  val error after 50 steps 2.56 cm  (6.9 min)
+[stage 1] step 32000/60000  K=1  loss 2.460  overlap 0.000  val error after 50 steps 2.15 cm  (7.4 min)
+[stage 1] step 34000/60000  K=1  loss 2.271  overlap 0.000  val error after 50 steps 1.92 cm  (7.8 min)
+[stage 1] step 36000/60000  K=1  loss 2.019  overlap 0.000  val error after 50 steps 1.78 cm  (8.3 min)
+[stage 1] step 38000/60000  K=1  loss 2.640  overlap 0.000  val error after 50 steps 1.68 cm  (8.8 min)
+[stage 1] step 40000/60000  K=1  loss 2.221  overlap 0.000  val error after 50 steps 1.93 cm  (9.2 min)
+[stage 1] step 42000/60000  K=1  loss 2.132  overlap 0.000  val error after 50 steps 1.97 cm  (9.7 min)
+[stage 1] step 44000/60000  K=1  loss 2.249  overlap 0.000  val error after 50 steps 1.85 cm  (10.1 min)
+[stage 1] step 46000/60000  K=1  loss 2.340  overlap 0.000  val error after 50 steps 1.79 cm  (10.6 min)
+[stage 1] step 48000/60000  K=1  loss 2.234  overlap 0.000  val error after 50 steps 1.70 cm  (11.1 min)
+[stage 1] step 50000/60000  K=1  loss 2.148  overlap 0.000  val error after 50 steps 1.72 cm  (11.5 min)
+[stage 1] step 52000/60000  K=1  loss 2.313  overlap 0.000  val error after 50 steps 1.62 cm  (12.0 min)
+[stage 1] step 54000/60000  K=1  loss 2.362  overlap 0.000  val error after 50 steps 1.65 cm  (12.4 min)
+[stage 1] step 56000/60000  K=1  loss 2.440  overlap 0.000  val error after 50 steps 1.64 cm  (12.9 min)
+[stage 1] step 58000/60000  K=1  loss 2.269  overlap 0.000  val error after 50 steps 1.60 cm  (13.3 min)
+[stage 1] step 60000/60000  K=1  loss 2.330  overlap 0.000  val error after 50 steps 1.59 cm  (13.8 min)
+
+=== stage 2: rollout training + overlap penalty ===
+[stage 2] step 2000/15000  K=8  loss 29.816  overlap 0.058  val error after 50 steps 2.05 cm  (15.1 min)
+[stage 2] step 4000/15000  K=8  loss 28.223  overlap 0.038  val error after 50 steps 1.94 cm  (16.3 min)
+[stage 2] step 6000/15000  K=16  loss 53.366  overlap 0.108  val error after 50 steps 1.73 cm  (18.2 min)
+[stage 2] step 8000/15000  K=16  loss 52.533  overlap 0.145  val error after 50 steps 1.45 cm  (20.7 min)
+[stage 2] step 10000/15000  K=16  loss 50.400  overlap 0.098  val error after 50 steps 1.53 cm  (23.2 min)
+[stage 2] step 12000/15000  K=32  loss 89.638  overlap 0.232  val error after 50 steps 1.42 cm  (28.2 min)
+[stage 2] step 14000/15000  K=32  loss 83.960  overlap 0.138  val error after 50 steps 1.38 cm  (33.2 min)
+[stage 2] step 15000/15000  K=32  loss 85.980  overlap 0.157  val error after 50 steps 1.38 cm  (35.7 min)
+
+done in 35.7 min -> D:\hand-wm\improve_blocks\runs\train_20261128_145545_fix1
