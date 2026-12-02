@@ -151,20 +151,66 @@ The model is most accurate on blocks at rest and in direct contact, and weakest 
 freely after a push (a rare case: under 2 % of block-steps), where it is only about a third better
 than predicting no motion. The 6–8-block test set shows the same pattern.
 
+## Improved models: fixes 1–3
+
+Three follow-up models target the weaknesses above. Each adds to the previous one and is trained
+from scratch on the same data with the same two-stage schedule (code in `improve_blocks/`).
+
+| model | adds | parameters | training |
+|---|---|---|---|
+| main (above) | – | 0.80 M | 27 min |
+| **fix 1** | contact-weighted loss (blocks moving > 0.5 mm or 0.5° ×5, still blocks within 6 cm of a hand keypoint ×2); stage-2 penalty on block–block penetration deeper than 1 mm (exact cube–cube separating-axis test); stage 1 doubled to 60k steps | 0.80 M | 36 min |
+| **fix 2** | relative geometry: each block token gets its nearest hand keypoint and nearest other block (position in the block's own frame + distance); every layer turns the pairwise relative position of all 29 tokens into a per-head attention bias and extra per-pair message content (GNS-style) | 0.82 M | 91 min |
+| **fix 3** | signed *surface* distances (cube–cube via separating axes, keypoint–cube exact) in the token and pair features, so that orientation decides whether two blocks touch; blocks that the hand never touches in a stage-2 window weighted ×5; width 256, 8 heads | 3.21 M | 204 min |
+
+**Finger-only test** (`pretrain_balls/finger_test_*.py`, launcher 16). A block rests next to a
+hand whose palm is held completely still; only the fingers curl for 1 s and open for 1 s
+(40 steps). 6 finger motions (each finger alone, fist) × 4 palm poses (vertical, palm down, palm
+up, tilted 45°) × 30 random block positions = 720 MuJoCo scenes, 240 of which actually push the
+block more than 5 mm. A control run freezes the whole hand: MuJoCo's block then stays put, so
+any predicted motion is drift.
+
+Seed 0 for every model; 10 s columns use the same 150 held-out clips × 2 start points as above.
+
+| metric | main | fix 1 | fix 2 | **fix 3** |
+|---|---|---|---|---|
+| finger push: predicted ÷ true block travel (100 % = right) | 43 % | 89 % | 112 % | **107 %** |
+| finger push: direction error (median) | 69° | 41° | 19° | **16°** |
+| finger push: block error after 2 s (blocks-don't-move: 4.08 cm) | 3.72 cm | 3.47 cm | 2.35 cm | **2.10 cm** |
+| hand frozen: block drift in 2 s (median, truth = 0) | 5.3 mm | 6.5 mm | 5.5 mm | **2.5 mm** |
+| untouched blocks the model moves > 5 mm | 42 % | 60 % | 44 % | **23 %** |
+| block overlap @200, 1–5 / 6–8 blocks | 10.9 / 33.0 % | 8.7 / 20.3 % | 9.6 / 19.7 % | **4.3 / 10.3 %** |
+| hand-through-block @200, 1–5 / 6–8 blocks | **5.9 / 5.0 %** | 10.3 / 6.3 % | 9.4 / 5.7 % | 8.8 / 6.3 % |
+| error of moved blocks @200, 1–5 / 6–8 blocks | 4.43 / 4.26 cm | 4.38 / 4.31 cm | 4.48 / 4.33 cm | **4.25 / 4.25 cm** |
+
+Takeaways:
+- Reweighting the loss (fix 1) makes the model respond to the fingers (43 → 89 % of the true
+  push) but also more restless near the hand (drift 5.3 → 6.5 mm).
+- Relative geometry (fix 2, +2 % parameters) is what fixes the *direction* of finger pushes
+  (41° → 19°); with the palm tilted 45°, the index finger goes from 126° (pushing the wrong way)
+  to 16°.
+- Fix 3 is best on 7 of the 8 rows: drift and false alarms are halved and block–block overlap at
+  10 s is less than half the main model's. Its three changes were made together, so their
+  individual shares are not separated (in particular, the width increase has not been tested on
+  its own).
+- Hand-through-block is still worse than the main model for all three fixes; none of them
+  penalises hand–block penetration. The thumb remains the weakest finger (direction error about
+  50°, only 24 pushed scenes).
+
 ## Limitations
 
 - Simulated data from a scripted random hand only; no real-human test set yet.
-- Block–block contact in push chains is not physically consistent over long horizons (above).
-- About 86 % of training block-steps are blocks that do not move, and the loss weights every block
-  equally, so the training signal from contacts is small.
-- The model sees absolute table-frame positions; relative geometry between objects must be learned.
+- Block–block contact in push chains is not physically consistent over long horizons (above);
+  fix 3 halves the overlap rate but does not remove it.
+- Fixes 1–3 are single-seed results.
+- Hand–block penetration in long rollouts is higher for fixes 1–3 than for the main model.
 - In the live demo the drawn hand is the block-free replay; when the true hand is stopped or lifted
   by a block the two differ (the translucent ghost hand shows the true one).
 
 ## Roadmap
 
-- Contact-aware training: weight moving / contacted blocks, or add an overlap penalty.
-- Relative-position features or attention biases between tokens.
+- Penalise hand–block penetration during rollout training (e.g. capsules along the keypoints).
+- Separate the effect of width from the other fix-3 changes; more seeds for fixes 1–3.
 - Use the model for planning (push a chosen block to a target) and verify in MuJoCo.
 - Finish the glove integration (BNO085 IMU + 5 flex sensors on a Pico, camera for palm position)
   and evaluate on recorded real-hand sequences replayed in MuJoCo.
@@ -204,6 +250,13 @@ Double-click a launcher in the repository root, or run the script with `python`:
 | `13_train_extra_seeds.bat` | same, seeds 1–2 | extra seeds and the mean ± std summary (`scripts/aggregate_seeds.py`) |
 | `9_evaluate.bat` | `scripts/eval_wm.py` | grade models and baselines against MuJoCo |
 | `10_play_learned_world_keyboard.bat` / `11_play_learned_world_camera.bat` | `scripts/play_wm.py [--camera]` | play inside the learned world (solid) with MuJoCo truth as translucent ghosts |
+| `16_pretrain_finger_test.bat` | `pretrain_balls/finger_test_{make,score,render}.py` | build the finger-only test scenes (once) and grade the main model |
+| `17_`/`18_play_fix1_*.bat`, `19_`/`20_play_fix2_*.bat` | `scripts/play_wm.py`, `improve_blocks/play_any.py` | play inside fix 1 / fix 2 (keyboard / camera) |
+| `21_`/`22_play_compare_*.bat` | `improve_blocks/play_compare.py` | one hand drives main, fix 1 and fix 2 side by side |
+| `23_`/`24_play_compare4_*.bat` | `improve_blocks/play_compare.py --models main,fix1,fix2,fix3` | the same with fix 3 added (four panels) |
+| `14_glove_setup_pico.bat`, `15_glove_test.bat` | `glove/setup_pico.py`, `glove/glove_test.py` | set up the glove's Raspberry Pi Pico and test the sensors |
+| `25_hand_glove_keyboard.bat` / `26_hand_glove_camera.bat` | `scripts/teleop_hand.py --glove [--camera]` | drive the hand in MuJoCo with the glove |
+| `27_glove_vs_camera_compare.bat` | `glove/compare_camera_glove.py` | compare glove and camera readings |
 
 `play_wm.py` uses the newest trained model in `runs/`, or the bundled seed-0 model in
 `models/main_seed0/` on a fresh clone (evaluation and analysis need the dataset from launcher 7).
@@ -217,6 +270,9 @@ handwm/          scene, hand environment, scripted hand, data loading, world mod
                  predictors, grader, camera input
 scripts/         data generation, training, evaluation, analysis, play, demo rendering
 models/          bundled seed-0 main model (3.1 MB)
+improve_blocks/  fixes 1–3: losses, models, training, evaluation, split-screen play, trained models
+pretrain_balls/  finger-only test (scenes are regenerated by launcher 16) and its results
+glove/           sensor-glove setup, test and comparison scripts (Pico code in glove/pico/)
 docs/            demo media, result tables and plots
 third_party/     MuJoCo Menagerie Shadow Hand (Apache-2.0)
 ```
